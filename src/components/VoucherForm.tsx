@@ -2,6 +2,7 @@
 
 import { VoucherData } from "@/types/voucher";
 import { ChangeEvent } from "react";
+import { amountToWords } from "@/lib/utils/amount-to-words";
 
 interface VoucherFormProps {
   voucher: VoucherData;
@@ -27,7 +28,13 @@ export default function VoucherForm({ voucher, onChange }: VoucherFormProps) {
   const handleChange = (key: keyof VoucherData) => (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    onChange({ [key]: e.target.value });
+    const value = e.target.value;
+    if (key === "amount") {
+      const words = value.trim() ? amountToWords(value) : "";
+      onChange({ amount: value, rsInWords: words });
+    } else {
+      onChange({ [key]: value });
+    }
   };
 
   return (
