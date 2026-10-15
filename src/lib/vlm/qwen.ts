@@ -13,7 +13,7 @@ export async function callQwen(imageDataUri: string): Promise<string> {
   }
 
   const url = `${host.replace(/\/$/, "")}/v1/chat/completions`;
-  const timeoutMs = parseInt(process.env.VLM_TIMEOUT_MS || "12000", 10);
+  const timeoutMs = parseInt(process.env.VLM_TIMEOUT_MS || "55000", 10);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);

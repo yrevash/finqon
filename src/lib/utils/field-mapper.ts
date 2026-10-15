@@ -66,7 +66,7 @@ export function mapOcrToVoucher(
   data: OcrData,
   imageUrl: string,
   fileName: string,
-  provider: "qwen" | "openai"
+  provider: "qwen"
 ): VoucherData {
   return {
     id: uuidv4(),

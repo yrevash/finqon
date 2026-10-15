@@ -33,7 +33,7 @@ export interface VoucherData {
   authorisedBy: string;
   paidByMethod: "cash" | "bank" | "cheque";
   attachSource: boolean;
-  ocrProvider: "qwen" | "openai" | "manual";
+  ocrProvider: "qwen" | "manual";
   rawOcrData: OcrData | null;
 }
 
@@ -52,7 +52,7 @@ export interface UploadedFile {
 export interface OcrResult {
   imageUrl: string;
   data: OcrData | null;
-  provider: "qwen" | "openai";
+  provider: "qwen";
   error?: string;
 }
 

@@ -1,41 +1,29 @@
 import { OcrData } from "@/types/voucher";
 import { callQwen } from "./qwen";
-import { callOpenAI } from "./openai";
 import { extractJson } from "./parse-response";
 
 export interface VlmResult {
   data: OcrData;
-  provider: "qwen" | "openai";
+  provider: "qwen";
 }
 
 /**
- * Dual VLM client with failover: Qwen VL (primary) → GPT-4o (fallback).
+ * VLM client — self-hosted Qwen VL via vLLM.
  * Accepts a data URI (data:image/jpeg;base64,...).
  */
 export async function ocrImage(imageDataUri: string): Promise<VlmResult> {
-  // Try Qwen first
+  let rawText: string;
   try {
-    const rawText = await callQwen(imageDataUri);
-    console.log(`[VLM] Qwen raw response (first 300 chars): ${rawText.slice(0, 300)}`);
-    const data = extractJson(rawText);
-    if (data) {
-      return { data, provider: "qwen" };
-    }
-    console.warn("[VLM] Qwen returned unparseable response, falling back to GPT-4o");
+    rawText = await callQwen(imageDataUri);
   } catch (err) {
-    console.warn("[VLM] Qwen failed, falling back to GPT-4o:", (err as Error).message);
+    const message = (err as Error).name === "AbortError" ? "timed out" : (err as Error).message;
+    throw new Error(`Qwen OCR failed: ${message}`);
   }
 
-  // Fallback to GPT-4o
-  try {
-    const rawText = await callOpenAI(imageDataUri);
-    console.log(`[VLM] OpenAI raw response (first 300 chars): ${rawText.slice(0, 300)}`);
-    const data = extractJson(rawText);
-    if (data) {
-      return { data, provider: "openai" };
-    }
-    throw new Error("GPT-4o returned unparseable JSON response");
-  } catch (err) {
-    throw new Error(`Both VLM providers failed. Last error: ${(err as Error).message}`);
+  console.log(`[VLM] Qwen raw response (first 300 chars): ${rawText.slice(0, 300)}`);
+  const data = extractJson(rawText);
+  if (!data) {
+    throw new Error("Qwen OCR failed: unparseable response");
   }
+  return { data, provider: "qwen" };
 }

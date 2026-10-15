@@ -17,14 +17,13 @@ Next.js 16 App Router (TypeScript, Tailwind v4) deployed on **Vercel**.
 ### API Routes
 
 - `/api/process` — Extracts images from uploaded files (DOCX via JSZip, PDF via pdfjs-dist, direct images via sharp). Returns base64 image array. `maxDuration = 60`.
-- `/api/ocr` — Single image OCR. Sends to vLLM (Qwen3-VL-8B on RunPod) with GPT-4o fallback. `maxDuration = 60`.
+- `/api/ocr` — Single image OCR. Downscales to max 1600px long side (sharp), then sends to self-hosted vLLM (Qwen3-VL-8B). No fallback provider. `maxDuration = 60`.
 
-### VLM Failover (`src/lib/vlm/`)
+### VLM (`src/lib/vlm/`)
 
-1. **Qwen** (`qwen.ts`) — vLLM on RunPod, OpenAI-compatible endpoint. Uses `chat_template_kwargs: { enable_thinking: false }` to disable Qwen3 thinking mode.
-2. **GPT-4o** (`openai.ts`) — fallback with 30s AbortController timeout.
-3. **client.ts** — tries Qwen first, falls back to OpenAI on failure. Logs raw responses server-side.
-4. **parse-response.ts** — strips `<think>` blocks before JSON extraction (Qwen3 sometimes outputs thinking tags).
+1. **Qwen** (`qwen.ts`) — self-hosted vLLM, OpenAI-compatible endpoint. Uses `chat_template_kwargs: { enable_thinking: false }` to disable Qwen3 thinking mode. Server runs with `max_model_len` 8034, so images must be downscaled (a 300dpi A4 scan is ~9000 tokens).
+2. **client.ts** — calls Qwen only (OpenAI fallback removed). Logs raw responses server-side.
+3. **parse-response.ts** — strips `<think>` blocks before JSON extraction (Qwen3 sometimes outputs thinking tags).
 
 ### PDF Extraction (`src/lib/files/pdf-extractor.ts`)
 
@@ -64,10 +63,9 @@ Client-side jsPDF generating Cash Voucher PDFs.
 
 | Variable | Purpose |
 |----------|---------|
-| `VLLM_HOST` | RunPod vLLM endpoint URL |
+| `VLLM_HOST` | vLLM endpoint URL (must be publicly reachable when deployed on Vercel) |
 | `VLLM_MODEL` | Model name (e.g. `Qwen/Qwen3-VL-8B-Instruct`) |
-| `VLM_TIMEOUT_MS` | Qwen timeout before fallback (default 60000) |
-| `OPENAI_API_KEY` | GPT-4o fallback |
+| `VLM_TIMEOUT_MS` | Qwen request timeout (default 55000; dense receipts take ~22-25s with 3 parallel) |
 
 ## Known Issues & Fixes Applied
 
