@@ -26,7 +26,7 @@ export default function DropZone({ onFilesSelected, disabled }: DropZoneProps) {
     for (const file of files) {
       const ext = "." + file.name.split(".").pop()?.toLowerCase();
       if (ACCEPTED_TYPES.includes(file.type) || ACCEPTED_EXTENSIONS.includes(ext)) {
-        if (file.size > 50 * 1024 * 1024) {
+        if (file.size > 2 * 50 * 1024 * 1024) {
           alert(`${file.name} is too large (max 50MB)`);
           continue;
         }
@@ -36,9 +36,9 @@ export default function DropZone({ onFilesSelected, disabled }: DropZoneProps) {
       }
     }
 
-    if (valid.length > 30) {
-      alert("Maximum 30 files per batch. Only the first 30 will be used.");
-      return valid.slice(0, 30);
+    if (valid.length > 60) {
+      alert("Maximum 60 files per batch. Only the first 60 will be used.");
+      return valid.slice(0, 60);
     }
 
     return valid;

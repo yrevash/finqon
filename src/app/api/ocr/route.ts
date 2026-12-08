@@ -5,7 +5,7 @@ import { ocrImage } from "@/lib/vlm/client";
 // Allow up to 60s on Vercel (Hobby plan max) — VLM calls take 10-30s
 export const maxDuration = 60;
 
-const MAX_BASE64_SIZE = 10 * 1024 * 1024; // ~10MB base64 (roughly 7.5MB image)
+const MAX_BASE64_SIZE = 2 * 10 * 1024 * 1024; // ~10MB base64 (roughly 7.5MB image)
 
 // Qwen3-VL spends ~1 token per 32x32 px and vLLM runs with max_model_len 8034.
 // A full-page 300dpi scan (~2480x3508) needs ~9000 tokens and gets rejected,
